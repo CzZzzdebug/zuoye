@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>午饭助手 · 设计说明</title>
+<style>
+  :root{--yellow:#FFD100;--orange:#FF6A00;--red:#FF3B30;--ink:#1A1A1A;--sub:#8A8F99;--line:#E8EAEE;--bg:#F4F5F7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;padding:28px 16px 60px}
+  .wrap{max-width:880px;margin:0 auto}
+  .cover{background:linear-gradient(135deg,#FFD400,#FFC000);border-radius:20px;padding:30px 34px;box-shadow:0 6px 24px rgba(255,193,0,.25)}
+  .cover h1{font-size:28px;font-weight:800;letter-spacing:.5px}
+  .cover p{font-size:13px;color:#6b5500;margin-top:6px;font-weight:600}
+  .nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .nav a{text-decoration:none;font-size:12.5px;font-weight:700;color:#555;background:#fff;border:1px solid var(--line);padding:7px 14px;border-radius:20px}
+  .nav a:hover{color:var(--orange);border-color:#FFD7A8;background:#FFF8EE}
+  section{background:#fff;border-radius:18px;padding:26px 30px;margin-top:16px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+  .sec-h{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .sec-n{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#FFD100,#FFC000);color:#1A1A1A;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .sec-h h2{font-size:18px;font-weight:800}
+  p.txt{font-size:13.5px;color:#3A3F4A;margin:8px 0}
+  p.txt b{color:var(--ink)}
+  .hl{color:var(--orange);font-weight:700}
+  .quote{background:#FFF8EE;border-left:3px solid var(--orange);padding:10px 14px;border-radius:0 10px 10px 0;font-size:13px;color:#5c4700;margin:12px 0;font-weight:600}
+  .fig{background:#FAFBFC;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;overflow-x:auto}
+  .fig svg{width:100%;height:auto;display:block}
+  .cap{font-size:11px;color:var(--sub);text-align:center;margin-top:6px}
+  ul.pts{list-style:none;margin:10px 0}
+  ul.pts li{font-size:13.5px;color:#3A3F4A;padding:6px 0 6px 22px;position:relative}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+  ul.pts li b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:#FFF8EE;color:#7a6200;font-weight:800;font-size:12px}
+  td:first-child{font-weight:700;color:var(--ink)}
+  /* SVG 通用样式 */
+  .n{fill:#fff;stroke:#DDE1E7;stroke-width:1.5}
+  .n-y{fill:#FFF6DB;stroke:#FFC000;stroke-width:2}
+  .n-o{fill:#FFF1E4;stroke:#FFA860;stroke-width:1.6}
+  .n-r{fill:#FFF0EE;stroke:#FFB3AA;stroke-width:1.6}
+  .n-g{fill:#F3F5F8;stroke:#DDE1E7;stroke-width:1.5}
+  .sub{fill:#FCFDFE;stroke:#E2E6EC;stroke-width:1.5;stroke-dasharray:6 4}
+  .t{font:600 13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#2A2F3A;text-anchor:middle}
+  .t-sm{font-size:11.5px}
+  .t-b{font-weight:800}
+  .t-w{fill:#1A1A1A}
+  .t-sub{font:700 12px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#8A8F99}
+  .t-tag{font:700 11px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#E07A00;text-anchor:middle}
+  .ln{stroke:#F0A24B;stroke-width:1.4;fill:none;marker-end:url(#arr)}
+  .ln-g{stroke:#C9CED6;stroke-width:0.9;fill:none;marker-end:url(#arrg)}
+  .ln-d{stroke:#F0B878;stroke-width:1.3;stroke-dasharray:4 4;fill:none;marker-end:url(#arr)}
+</style>
+</head>
+<body>
+<!-- 箭头标记统一定义 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="2.6" orient="auto"><path d="M0,0 L0,5.2 L6,2.6 z" fill="#F0A24B"/></marker>
+    <marker id="arrg" markerWidth="5" markerHeight="5" refX="4.5" refY="2" orient="auto"><path d="M0,0 L0,4 L4.5,2 z" fill="#C9CED6"/></marker>
+  </defs>
+</svg>
+<div class="wrap">
+
+  <div class="cover">
+    <h1>午饭助手 · 设计说明</h1>
+    <p>个人点单推荐助手 · 一次配置，长期免筛</p>
+  </div>
+
+  <div class="nav">
+    <a href="#p1">一、产品定位</a>
+    <a href="#p2">二、用户问题挖掘</a>
+    <a href="#p3">三、产品设计</a>
+    <a href="#p4">四、后端逻辑</a>
+  </div>
+
+  <!-- 一、产品定位 -->
+  <section id="p1">
+    <div class="sec-h"><span class="sec-n">1</span><h2>产品定位</h2></div>
+    <p class="txt">用户刷了很久仍不知道吃什么，根源不在"选项太少"，而在推荐机制：外卖平台通常<span class="hl">按某类客群做定向推荐</span>（热度、销量、人群共性），给的是"大多数人的较优解"，不是"小A这一顿的最优解"。</p>
+    <p class="txt">一旦要按个人偏好筛选，就相当于<span class="hl">每次点单都要重复执行一遍多维筛选</span>（忌口、不重样、少油、有主食、口味……），比点单本身还累。</p>
+    <div class="quote">定位：个人点单推荐助手 —— 一次配置，长期免筛。<br>价值：不仅"推得更准"，更把重复决策成本降到近乎为零，且绝不踩雷。</div>
+  </section>
+
+  <!-- 二、用户问题挖掘 -->
+  <section id="p2">
+    <div class="sec-h"><span class="sec-n">2</span><h2>用户问题挖掘</h2></div>
+    <p class="txt">小A表层说「不知道点什么、翻来翻去费时间」，但真正要解决的是<span class="hl">减少他的决策链路和成本</span>。通用外卖平台无法解决两件事：</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 800 296" xmlns="http://www.w3.org/2000/svg">
+        <rect class="n-g" x="190" y="10" width="420" height="44" rx="10"/>
+        <text class="t" x="400" y="37">小A反馈：不知道点什么、翻来翻去费时间</text>
+        <path class="ln" d="M400,54 L400,74"/>
+        <rect class="n-o" x="110" y="74" width="580" height="62" rx="10"/>
+        <text class="t" x="400" y="100"><tspan x="400" dy="0">本质：平台不支持个性推荐，导致决策链路长</tspan><tspan x="400" dy="22">小A想精准找到想吃的，就得多次重复筛选</tspan></text>
+        <path class="ln" d="M400,136 L400,150 L200,150 L200,166"/>
+        <path class="ln" d="M400,150 L600,150 L600,166"/>
+        <rect class="n-r" x="40" y="166" width="320" height="44" rx="10"/>
+        <text class="t" x="200" y="193">平台缺 ① 个性化推荐</text>
+        <rect class="n-r" x="440" y="166" width="320" height="44" rx="10"/>
+        <text class="t" x="600" y="193">平台缺 ② 无用户记忆</text>
+        <path class="ln" d="M200,210 L200,224 L320,224 L320,240"/>
+        <path class="ln" d="M600,210 L600,224 L480,224 L480,240"/>
+        <rect class="n-y" x="130" y="240" width="540" height="44" rx="10"/>
+        <text class="t t-w t-b" x="400" y="267">产品要做的事：实现个性化 —— 沉淀偏好与历史，替用户执行</text>
+      </svg>
+    </div>
+
+    <ul class="pts">
+      <li><b>① 个性化推荐</b>：平台无法表达"不吃香菜、少油、尽量有主食"这类个体条件，更做不到一票否决。</li>
+      <li><b>② 无用户记忆</b>：偏好和昨天吃过的菜都不沉淀，每天都要重新筛一遍。</li>
+    </ul>
+    <p class="txt">因此产品要做的核心只有一件事：<span class="hl">实现个性化</span> —— 把个人偏好和历史沉淀下来，由助手每天自动执行。</p>
+  </section>
+
+  <!-- 三、产品设计 -->
+  <section id="p3">
+    <div class="sec-h"><span class="sec-n">3</span><h2>产品设计</h2></div>
+    <p class="txt">分为两部分，打开默认进入「标签管理」，流程是<span class="hl">先限定个性化边界 → 再看推荐</span>。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 800 175" xmlns="http://www.w3.org/2000/svg">
+        <rect class="n-g" x="20" y="52" width="120" height="46" rx="10"/><text class="t" x="80" y="79">打开 App</text>
+        <rect class="n-y" x="160" y="36" width="196" height="78" rx="12"/>
+        <text class="t t-w" x="258" y="68"><tspan x="258" dy="0" class="t-b">① 标签管理（默认页）</tspan><tspan x="258" dy="20" class="t-sm">建分组 / 自定义 / 点选</tspan><tspan x="258" dy="18" class="t-sm">限定个性化边界</tspan></text>
+        <rect class="n-o" x="544" y="36" width="196" height="78" rx="12"/>
+        <text class="t" x="642" y="68"><tspan x="642" dy="0" class="t-b">② 今日推荐</tspan><tspan x="642" dy="20" class="t-sm">主次分明的推荐列表</tspan></text>
+        <path class="ln" d="M140,75 L160,75"/>
+        <path class="ln" d="M356,75 L544,75"/>
+        <text class="t-tag" x="450" y="66">完成，看今日推荐</text>
+        <path class="ln-d" d="M642,114 L642,140 L258,140 L258,114"/>
+        <text class="t-tag" x="450" y="158">修改标签</text>
+      </svg>
+    </div>
+
+    <ul class="pts">
+      <li><b>① 标签管理（默认页）</b>：用户建立标签分组、自定义标签或点选标签，限定个性化的边界；「不吃」一票否决，「偏好」影响排序，连续两天不重样自动开启。</li>
+      <li><b>② 今日推荐</b>：推荐列表分主次 —— 最上方是系统计算最符合条件的推荐「今日就它」1 道主菜 + 一句 AI 理由 + 2~3 个备选，含换一个、就点这个、不喜欢等选项，下方为推荐 list。</li>
+    </ul>
+  </section>
+
+  <!-- 四、后端逻辑 -->
+  <section id="p4">
+    <div class="sec-h"><span class="sec-n">4</span><h2>后端逻辑</h2></div>
+    <p class="txt">推荐不是一次性排序，而是一条<span class="hl">动态推荐链路</span>：用户选中的是自定义的<b>显性标签</b>，用户在真实页面上的交互会转化为<b>隐形标签</b>，两者共同驱动权重更新与重排。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 830 308" xmlns="http://www.w3.org/2000/svg">
+        <!-- 显性标签 -->
+        <rect class="sub" x="10" y="10" width="370" height="112" rx="14"/>
+        <text class="t-sub" x="26" y="30" text-anchor="start" fill="#FF6A00">显性标签（标签管理主动设置）</text>
+        <rect class="n-r" x="26" y="44" width="160" height="32" rx="8"/><text class="t t-sm" x="106" y="65">不吃 / 自定义忌口</text>
+        <rect class="n-o" x="200" y="44" width="168" height="32" rx="8"/><text class="t t-sm" x="284" y="65">偏好 / 少油 / 主食</text>
+        <text class="t t-sm" x="195" y="102" fill="#8A8F99">用户主动划定个性化边界</text>
+        <!-- 隐形标签 -->
+        <rect class="sub" x="420" y="10" width="370" height="112" rx="14"/>
+        <text class="t-sub" x="436" y="30" text-anchor="start" fill="#FF6A00">隐形标签（推荐页交互行为）</text>
+        <rect class="n" x="436" y="44" width="338" height="32" rx="8"/><text class="t t-sm" x="605" y="65">换一个 / 太油了 / 不喜欢 / 就点这个</text>
+        <text class="t t-sm" x="605" y="102" fill="#8A8F99">进入次日 → 昨日主菜自动入硬约束</text>
+        <!-- 顶到底连线：从虚线框底边出发、到主链路框顶边结束，避开所有文字 -->
+        <path class="ln-g" d="M120,122 L120,205"/>
+        <path class="ln-g" d="M300,122 L300,165 L380,165 L380,205"/>
+        <path class="ln-g" d="M600,122 L600,165 L470,165 L470,205"/>
+        <!-- 主链路 -->
+        <rect class="n-r" x="20" y="205" width="220" height="58" rx="10"/>
+        <text class="t" x="130" y="229"><tspan x="130" dy="0">候选池过滤</tspan><tspan x="130" dy="20" class="t-sm">剔除忌口 + 昨日主菜</tspan></text>
+        <rect class="n-o" x="290" y="205" width="240" height="58" rx="10"/>
+        <text class="t" x="410" y="229"><tspan x="410" dy="0">打分排序</tspan><tspan x="410" dy="20" class="t-sm">口味 + 少油 + 主食 + 动态权重</tspan></text>
+        <rect class="n-y" x="580" y="205" width="210" height="58" rx="10"/>
+        <text class="t t-w" x="685" y="229"><tspan x="685" dy="0" class="t-b">输出 Top1「今日就它」</tspan><tspan x="685" dy="20" class="t-sm">+ AI 理由 + 备选 list</tspan></text>
+        <path class="ln" d="M240,234 L290,234"/><path class="ln" d="M530,234 L580,234"/>
+        <!-- 交互回流：沿所有方框外侧绕行，不穿过方框 -->
+        <path class="ln-d" d="M685,263 L685,282 L812,282 L812,66 L790,66"/>
+        <text class="t-tag" x="725" y="300">交互回流 · 动态调整权重</text>
+      </svg>
+    </div>
+
+    <p class="txt">显性标签划定边界（硬约束过滤、软约束打分）；隐形标签来自真实交互，持续修正链路权重：</p>
+    <table>
+      <thead><tr><th>交互（隐形标签）</th><th>链路调整</th></tr></thead>
+      <tbody>
+        <tr><td>换一个</td><td>本轮跳过当前菜，轮换下一候选</td></tr>
+        <tr><td>太油了</td><td>加大降油权重，并降权该菜</td></tr>
+        <tr><td>不喜欢</td><td>降权该菜及其主菜</td></tr>
+        <tr><td>就点这个</td><td>记录今日主菜，强化命中的口味 / 主菜</td></tr>
+        <tr><td>进入次日</td><td>昨日主菜转入硬约束，实现不重样</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>
