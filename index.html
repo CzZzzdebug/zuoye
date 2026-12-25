@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>午饭助手</title>
+<style>
+  :root{
+    --yellow:#FFD100; --orange:#FF6A00; --red:#FF3B30;
+    --bg:#F4F5F7; --card:#FFFFFF; --text:#1A1A1A; --sub:#9AA0AA; --line:#F0F1F3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(circle at 50% 20%,#3a4150,#181c24 75%);
+    display:flex;align-items:center;justify-content:center;color:var(--text);padding:20px 12px;
+  }
+  .phone{
+    width:390px;height:844px;background:#0d0d0f;border-radius:52px;padding:11px;
+    box-shadow:0 36px 90px rgba(0,0,0,.55),0 0 0 2px #2a2d34 inset;position:relative;flex:none;
+  }
+  .screen{
+    width:100%;height:100%;background:var(--bg);border-radius:42px;overflow:hidden;
+    display:flex;flex-direction:column;position:relative;
+  }
+  .statusbar{
+    height:44px;background:linear-gradient(135deg,#FFD400,#FFC000);flex:none;position:relative;
+    display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:700;
+  }
+  .island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:26px;background:#0d0d0f;border-radius:20px}
+  .status-icons{display:flex;gap:5px;align-items:center;font-size:11px}
+  .battery{width:22px;height:11px;border:1.5px solid #1a1a1a;border-radius:3px;position:relative}
+  .battery::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:5px;background:#1a1a1a;border-radius:0 1px 1px 0}
+  .battery i{display:block;height:100%;width:78%;background:#1a1a1a;border-radius:1px}
+
+  .header{background:linear-gradient(135deg,#FFD400,#FFC000);padding:2px 18px 16px;flex:none}
+  .header h1{font-size:20px;font-weight:800;letter-spacing:.5px}
+  .header .sub{font-size:10px;color:#7a6200;margin-top:2px;font-weight:600}
+  .searchbar{
+    display:flex;align-items:center;gap:7px;margin-top:10px;
+    background:rgba(255,255,255,.9);border-radius:10px;padding:7px 10px;
+  }
+  .searchbar .s-ic{font-size:12px}
+  .searchbar input{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#333}
+  .searchbar input::placeholder{color:#A8ADB5}
+  .searchbar .s-clear{font-size:11px;color:#9AA0AA;cursor:pointer;display:none}
+  .searchbar .s-clear.show{display:block}
+
+  .scroll{flex:1;overflow-y:auto;padding:10px 14px 20px;position:relative}
+  .scroll::-webkit-scrollbar{display:none}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.04);padding:13px;margin-bottom:11px}
+  .card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .card-title b{font-size:13px}
+
+  /* 独立筛选栏 */
+  .filterbar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:#fff;border-radius:13px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+    padding:9px 10px 9px 12px;margin-bottom:11px;
+  }
+  .filterbar-left{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#555;font-weight:700}
+  .fdot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+  .edit-btn{
+    border:none;border-radius:9px;font-size:11.5px;font-weight:800;padding:7px 13px;cursor:pointer;
+    background:linear-gradient(135deg,#FF8A00,#FF6A00);color:#fff;box-shadow:0 2px 7px rgba(255,106,0,.28);
+  }
+  .edit-btn:active{transform:scale(.97)}
+
+  .hero{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:11px}
+  .hero-banner{display:flex;align-items:center;gap:12px;padding:13px;background:linear-gradient(135deg,#FFF9E6,#FFF3DB)}
+  .dish-img{width:80px;height:80px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 3px 8px rgba(0,0,0,.05)}
+  .hero-info{flex:1;min-width:0}
+  .hero-info .name{font-size:16px;font-weight:800;line-height:1.25}
+  .hero-info .shop{font-size:10px;color:var(--sub);margin-top:3px}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .mini-tag{font-size:9px;padding:2px 6px;border-radius:5px;font-weight:700}
+  .mini-tag.o{background:#E8F9F0;color:#07994A}
+  .mini-tag.s{background:#FFF3E0;color:#E07A00}
+  .mini-tag.n{background:#EEF1F6;color:#5A6472}
+  .price-row{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+  .price-row .p{font-size:17px;font-weight:800;color:var(--red)}
+  .price-row .p small{font-size:10px;margin-right:1px}
+  .price-row .match{font-size:9px;color:var(--orange);font-weight:700;background:#FFF4E5;padding:2px 6px;border-radius:20px}
+
+  .ai-reason{display:flex;gap:8px;padding:11px 13px;background:#FAFBFF;border-top:1px solid #F0F2F7;border-bottom:1px solid #F0F2F7}
+  .ai-badge{flex:none;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#5B7CFA,#8A63FF);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .ai-text{font-size:11.5px;line-height:1.6;color:#3A3F4A}
+  .ai-text .kw{color:var(--orange);font-weight:700}
+
+  .hero-actions{display:flex;gap:9px;padding:11px 13px}
+  .btn{border:none;border-radius:11px;font-size:13px;font-weight:800;padding:11px 0;cursor:pointer;transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{flex:1;background:#F2F3F5;color:#444}
+  .btn.primary{flex:1.5;background:linear-gradient(135deg,#FFD100,#FFC000);color:#1A1A1A;box-shadow:0 3px 9px rgba(255,193,0,.3)}
+  .feedback{display:flex;justify-content:center;gap:20px;padding:0 13px 11px}
+  .feedback span{font-size:10.5px;color:var(--sub);cursor:pointer;user-select:none}
+  .feedback span:hover{color:var(--orange)}
+
+  .alt-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .alt-item:last-child{border-bottom:none;padding-bottom:0}
+  .alt-img{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .alt-info{flex:1;min-width:0}
+  .alt-info .n{font-size:12.5px;font-weight:700}
+  .alt-info .d{font-size:10px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alt-price{font-size:12.5px;font-weight:800;color:var(--red)}
+
+  .nextday-wrap{display:flex;justify-content:center;padding:2px 0 4px}
+  .nextday-btn{
+    border:none;background:#fff;color:var(--orange);font-size:11.5px;font-weight:800;
+    padding:8px 18px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer;
+  }
+  .nextday-btn:disabled{color:#B5BAC2;cursor:default;box-shadow:none;background:transparent}
+
+  /* 标签管理 */
+  .tag-group-label{font-size:11px;font-weight:800;color:#555;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+  .tag-group-label:first-of-type{margin-top:3px}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .dot.hard{background:var(--red)} .dot.soft{background:var(--orange)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;min-height:34px;padding:5px;border-radius:10px;border:1.5px dashed transparent;transition:.15s}
+  .chips.dropzone.over{background:#FFF6E5;border-color:#FFB300}
+  .chip{font-size:11.5px;padding:6px 11px;border-radius:20px;background:#F2F3F5;color:#555;border:1px solid transparent;cursor:pointer;transition:.15s;font-weight:600;user-select:none}
+  .chip.hard.on{background:#FFF0EE;color:var(--red);border-color:#FFC9C2}
+  .chip.soft.on{background:#FFF4E5;color:var(--orange);border-color:#FFD7A8}
+  .chip.locked{background:#EDEEF1;color:#9AA0AA;cursor:default}
+  .chip.custom{cursor:grab;display:inline-flex;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .chip.custom:active{cursor:grabbing}
+  .chip.custom.hard{background:#FFF0EE;color:var(--red);border-color:#FFC9C2}
+  .chip.custom.soft{background:#FFF4E5;color:var(--orange);border-color:#FFD7A8}
+  .chip.custom.pending{background:#fff;color:#444;border-color:#D9DDE3;border-style:dashed}
+  .chip .grip{font-size:10px;opacity:.6}
+  .chip .x{font-size:12px;opacity:.65;cursor:pointer}
+  .custom-row{display:flex;gap:6px;margin-top:12px}
+  .custom-row input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11.5px;outline:none;background:#FAFAFB}
+  .custom-row input:focus{border-color:var(--orange)}
+  .custom-row button{border:none;background:#1A1A1A;color:#FFD100;font-size:11.5px;font-weight:700;padding:0 13px;border-radius:9px;cursor:pointer}
+  .pending-wrap{margin-top:12px;padding:10px;background:#FAFBFC;border:1.5px dashed #E2E5EA;border-radius:12px;display:none}
+  .pending-wrap.show{display:block}
+  .pending-label{font-size:10.5px;color:var(--sub);font-weight:700;margin-bottom:8px}
+  .done-wrap{position:sticky;bottom:0;background:linear-gradient(transparent,#F4F5F7 22%);padding:12px 0 4px;margin-top:4px}
+  .done-btn{width:100%;border:none;border-radius:12px;font-size:13.5px;font-weight:800;padding:12px 0;cursor:pointer;background:linear-gradient(135deg,#FFD100,#FFC000);color:#1A1A1A;box-shadow:0 3px 10px rgba(255,193,0,.3)}
+
+  .tabbar{height:60px;background:#fff;border-top:1px solid var(--line);display:flex;flex:none;padding-bottom:8px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--sub)}
+  .tab .ic{font-size:19px;line-height:1;filter:grayscale(1);opacity:.55}
+  .tab .lb{font-size:10px;font-weight:700}
+  .tab.on{color:var(--orange)}
+  .tab.on .ic{filter:none;opacity:1}
+  .home-ind{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:120px;height:4px;background:#1a1a1a;border-radius:3px;opacity:.75}
+  .toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%) translateY(10px);background:rgba(26,26,26,.92);color:#fff;font-size:11.5px;padding:8px 15px;border-radius:20px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:20;font-weight:600}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .page{display:none} .page.on{display:block}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div class="statusbar">
+      <span>12:08</span>
+      <div class="island"></div>
+      <div class="status-icons"><span>●●●</span><span>WiFi</span><span class="battery"><i></i></span></div>
+    </div>
+
+    <div class="header">
+      <h1>午饭助手</h1>
+      <div class="sub">按你的口味，挑好今天这一顿</div>
+      <div class="searchbar" id="searchbar" style="display:none">
+        <span class="s-ic">🔍</span>
+        <input id="searchInput" placeholder="搜菜名、食材">
+        <span class="s-clear" id="searchClear">✕</span>
+      </div>
+    </div>
+
+    <div class="scroll" id="scroll">
+      <!-- 默认页：标签管理 -->
+      <div class="page on" id="page-tag">
+        <div class="card">
+          <div class="card-title"><b>我的偏好</b></div>
+          <div class="tag-group-label"><i class="dot hard"></i>不吃</div>
+          <div class="chips dropzone" id="hardZone" data-zone="hard"></div>
+          <div class="tag-group-label"><i class="dot soft"></i>偏好</div>
+          <div class="chips dropzone" id="softZone" data-zone="soft"></div>
+          <div class="custom-row">
+            <input id="customInput" placeholder="自定义标签，如：芹菜、笋…" maxlength="8">
+            <button id="addCustom">+ 添加</button>
+          </div>
+          <div class="pending-wrap" id="pendingWrap">
+            <div class="pending-label">新标签 · 拖到上方「不吃」或「偏好」</div>
+            <div class="chips" id="pendingChips"></div>
+          </div>
+        </div>
+        <div class="done-wrap"><button class="done-btn" id="doneBtn">完成，看今日推荐</button></div>
+      </div>
+
+      <!-- 今日推荐页 -->
+      <div class="page" id="page-rec">
+        <div class="filterbar">
+          <div class="filterbar-left"><i class="fdot"></i><span id="filterSummary">已按偏好筛选</span></div>
+          <button class="edit-btn" id="goTags">修改标签</button>
+        </div>
+        <div class="hero">
+          <div class="hero-banner">
+            <div class="dish-img" id="heroImg"></div>
+            <div class="hero-info">
+              <div class="name" id="heroName"></div>
+              <div class="shop" id="heroShop"></div>
+              <div class="hero-tags" id="heroTags"></div>
+              <div class="price-row"><span class="p" id="heroPrice"></span><span class="match" id="heroMatch"></span></div>
+            </div>
+          </div>
+          <div class="ai-reason">
+            <div class="ai-badge">AI</div>
+            <div class="ai-text" id="aiReason"></div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn ghost" id="swapBtn">换一个</button>
+            <button class="btn primary" id="pickBtn">就点这个</button>
+          </div>
+          <div class="feedback"><span id="fbOil">太油了</span><span id="fbDislike">不喜欢</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><b>备选</b></div>
+          <div id="altList"></div>
+        </div>
+        <div class="nextday-wrap"><button class="nextday-btn" id="nextDayBtn" disabled>先选一个</button></div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab" data-page="rec"><span class="ic">🍽️</span><span class="lb">今日推荐</span></div>
+      <div class="tab on" data-page="tag"><span class="ic">🏷️</span><span class="lb">标签管理</span></div>
+    </div>
+    <div class="home-ind"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+// ============ 模拟菜品库 ============
+// oil: 0清淡 1少油 2适中 3油炸   staple: 是否含主食   main: 归一化主菜（用于不重样）
+const DISHES = [
+  {id:1, name:'清蒸鲈鱼饭', shop:'蒸鲜小馆', emoji:'🐟', bg:'#E3F2FF', main:'鲈鱼', ingredients:['鲈鱼','姜','葱','米饭'], cook:'蒸', oil:0, staple:true, stapleName:'米饭', taste:'清淡', price:28},
+  {id:2, name:'香煎鸡胸套餐', shop:'轻食研究所', emoji:'🍗', bg:'#FFF0E0', main:'鸡胸', ingredients:['鸡胸肉','生菜','紫薯'], cook:'煎', oil:1, staple:true, stapleName:'紫薯', taste:'清淡', price:26},
+  {id:3, name:'番茄牛腩盖饭', shop:'家常味', emoji:'🍛', bg:'#FFE9E5', main:'牛腩', ingredients:['牛腩','番茄','米饭','葱'], cook:'炖', oil:1, staple:true, stapleName:'米饭', taste:'咸鲜', price:32},
+  {id:4, name:'白灼虾仁滑蛋饭', shop:'蒸鲜小馆', emoji:'🍤', bg:'#FFF3E6', main:'虾', ingredients:['虾仁','鸡蛋','米饭'], cook:'煮', oil:0, staple:true, stapleName:'米饭', taste:'清淡', price:30},
+  {id:5, name:'香菇滑鸡饭', shop:'粤味小厨', emoji:'🍚', bg:'#F3EBDD', main:'鸡肉', ingredients:['鸡肉','香菇','米饭','葱'], cook:'蒸', oil:1, staple:true, stapleName:'米饭', taste:'咸鲜', price:25},
+  {id:6, name:'麻婆豆腐盖饭', shop:'川味小馆', emoji:'🌶️', bg:'#FFE6E0', main:'豆腐', ingredients:['豆腐','辣椒','花椒','米饭'], cook:'炒', oil:2, staple:true, stapleName:'米饭', taste:'辣', price:22},
+  {id:7, name:'宫保鸡丁饭', shop:'川味小馆', emoji:'🥜', bg:'#FFEDE0', main:'鸡肉', ingredients:['鸡肉','花生','辣椒','米饭'], cook:'炒', oil:2, staple:true, stapleName:'米饭', taste:'辣', price:26},
+  {id:8, name:'炸鸡排饭', shop:'脆香快餐', emoji:'🍗', bg:'#FFE8CC', main:'鸡排', ingredients:['鸡排','炸粉','米饭'], cook:'炸', oil:3, staple:true, stapleName:'米饭', taste:'咸鲜', price:24},
+  {id:9, name:'清汤牛肉面', shop:'面面俱到', emoji:'🍜', bg:'#FFF0E2', main:'牛肉', ingredients:['牛肉','面条','香菜','葱'], cook:'煮', oil:0, staple:true, stapleName:'面条', taste:'清淡', price:27},
+  {id:10, name:'酸汤肥牛饭', shop:'家常味', emoji:'🥩', bg:'#FFF1E6', main:'牛肉', ingredients:['肥牛','金针菇','辣椒','米饭'], cook:'煮', oil:1, staple:true, stapleName:'米饭', taste:'酸甜', price:31},
+  {id:11, name:'蒜蓉西兰花鸡胸碗', shop:'轻食研究所', emoji:'🥦', bg:'#E9F7EC', main:'鸡胸', ingredients:['鸡胸肉','西兰花','蒜','糙米'], cook:'煮', oil:0, staple:true, stapleName:'糙米', taste:'清淡', price:29},
+  {id:12, name:'红烧排骨饭', shop:'家常味', emoji:'🍖', bg:'#FBE7E0', main:'排骨', ingredients:['排骨','酱油','米饭','葱'], cook:'红烧', oil:2, staple:true, stapleName:'米饭', taste:'咸鲜', price:34},
+  {id:13, name:'咸蛋黄虾仁豆腐', shop:'粤味小厨', emoji:'🥚', bg:'#FFF4DE', main:'虾', ingredients:['虾仁','豆腐','咸蛋黄'], cook:'蒸', oil:1, staple:false, stapleName:'', taste:'咸鲜', price:28},
+  {id:14, name:'凉拌鸡丝荞麦面', shop:'轻食研究所', emoji:'🥗', bg:'#EDF5E9', main:'鸡肉', ingredients:['鸡肉','荞麦面','黄瓜','花生','蒜'], cook:'拌', oil:0, staple:true, stapleName:'荞麦面', taste:'清淡', price:26},
+  {id:15, name:'糖醋里脊饭', shop:'江南小炒', emoji:'🍱', bg:'#FFEDE6', main:'猪肉', ingredients:['里脊','番茄酱','米饭'], cook:'炸', oil:3, staple:true, stapleName:'米饭', taste:'酸甜', price:28},
+  {id:16, name:'冬瓜丸子汤饭', shop:'蒸鲜小馆', emoji:'🍲', bg:'#EAF5F3', main:'猪肉', ingredients:['猪肉丸','冬瓜','米饭','香菜'], cook:'煮', oil:0, staple:true, stapleName:'米饭', taste:'清淡', price:24},
+  {id:17, name:'鱼香肉丝盖饭', shop:'川味小馆', emoji:'🍚', bg:'#FFEBE2', main:'猪肉', ingredients:['猪肉','木耳','辣椒','米饭'], cook:'炒', oil:2, staple:true, stapleName:'米饭', taste:'辣', price:25},
+  {id:18, name:'三文鱼牛油果饭', shop:'轻食研究所', emoji:'🍣', bg:'#FFEDE4', main:'三文鱼', ingredients:['三文鱼','牛油果','糙米'], cook:'拌', oil:0, staple:true, stapleName:'糙米', taste:'清淡', price:38},
+  {id:19, name:'土豆炖鸡块饭', shop:'家常味', emoji:'🥔', bg:'#FBF0DC', main:'鸡肉', ingredients:['鸡肉','土豆','米饭','葱'], cook:'炖', oil:1, staple:true, stapleName:'米饭', taste:'咸鲜', price:23},
+  {id:20, name:'香酥鸡米花套餐', shop:'脆香快餐', emoji:'🍟', bg:'#FFE9CC', main:'鸡排', ingredients:['鸡肉','炸粉','薯条'], cook:'炸', oil:3, staple:true, stapleName:'薯条', taste:'咸鲜', price:22},
+  {id:21, name:'菌菇豆腐煲', shop:'粤味小厨', emoji:'🍄', bg:'#F0ECE4', main:'豆腐', ingredients:['豆腐','菌菇','粉丝'], cook:'炖', oil:1, staple:false, stapleName:'', taste:'咸鲜', price:24},
+  {id:22, name:'柠檬蒸鸡腿饭', shop:'蒸鲜小馆', emoji:'🍋', bg:'#FFF7DA', main:'鸡腿', ingredients:['鸡腿','柠檬','米饭'], cook:'蒸', oil:1, staple:true, stapleName:'米饭', taste:'酸甜', price:27},
+  {id:23, name:'虾仁蒸蛋配米饭', shop:'粤味小厨', emoji:'🥚', bg:'#FFF4E3', main:'虾', ingredients:['虾仁','鸡蛋','米饭','葱'], cook:'蒸', oil:0, staple:true, stapleName:'米饭', taste:'清淡', price:26},
+  {id:24, name:'黑椒牛肉意面', shop:'面面俱到', emoji:'🍝', bg:'#F4E8DE', main:'牛肉', ingredients:['牛肉','意面','黑椒','洋葱'], cook:'炒', oil:2, staple:true, stapleName:'意面', taste:'咸鲜', price:33},
+];
+
+// ============ 标签 ============
+const HARD_TAGS = [
+  {id:'香菜', label:'不吃香菜'}, {id:'葱', label:'不吃葱蒜'}, {id:'辣', label:'不吃辣'},
+  {id:'虾', label:'不吃海鲜'}, {id:'花生', label:'不吃花生'}, {id:'猪肉', label:'不吃猪肉'},
+];
+const SOFT_TAGS = [
+  {id:'lessoil', label:'少油少炸'}, {id:'staple', label:'尽量有主食'},
+  {id:'清淡', label:'偏清淡'}, {id:'咸鲜', label:'咸鲜'}, {id:'酸甜', label:'酸甜'},
+];
+
+// ============ 状态 ============
+const state = {
+  day:1,
+  hard:new Set(['香菜']),
+  soft:new Set(['lessoil','staple']),
+  customHard:new Set(),   // 拖入「不吃」的自定义标签
+  customSoft:new Set(),   // 拖入「偏好」的自定义标签
+  pending:[],             // 新添加、待拖拽归类的标签
+  search:'',
+  history:{},
+  w:{oil:-7, taste:{}, main:{}, dish:{}},
+  skipIds:new Set(),
+  current:null,
+};
+const $ = id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000)}
+
+function hasKey(d,kw){return d.ingredients.some(i=>i.includes(kw)) || d.name.includes(kw)}
+
+// ============ 硬约束过滤 ============
+function isExcluded(d){
+  for(const kw of state.customHard){ if(hasKey(d,kw)) return true; }
+  for(const h of state.hard){
+    if(h==='葱'){ if(d.ingredients.some(i=>i.includes('葱')||i.includes('蒜'))) return true; }
+    else if(h==='辣'){ if(d.taste==='辣' || d.ingredients.includes('辣椒')) return true; }
+    else if(h==='虾'){ if(d.ingredients.some(i=>['虾','鲈鱼','三文鱼'].some(s=>i.includes(s)))) return true; }
+    else { if(d.ingredients.some(i=>i.includes(h))) return true; }
+  }
+  const y = state.history[state.day-1];
+  if(y && d.main===y.main) return true;   // 连续两天不重样
+  return false;
+}
+
+// ============ 打分 ============
+function score(d){
+  let s = 55 + state.w.oil * d.oil;
+  if(state.soft.has('lessoil') && d.cook==='炸') s -= 18;
+  if(state.soft.has('staple')) s += d.staple ? 12 : -14;
+  for(const t of ['清淡','咸鲜','酸甜']){ if(state.soft.has(t)) s += (d.taste===t ? 10 : -2); }
+  for(const kw of state.customSoft){ if(hasKey(d,kw)) s += 12; }
+  s += (state.w.taste[d.taste]||0) + (state.w.main[d.main]||0) + (state.w.dish[d.id]||0) + ((d.id*7)%5) - 2;
+  return s;
+}
+function candidates(){
+  let list = DISHES.filter(d=>!isExcluded(d));
+  if(state.search){ const q=state.search; list=list.filter(d=>hasKey(d,q)||d.shop.includes(q)||d.main.includes(q)); }
+  return list.sort((a,b)=>score(b)-score(a));
+}
+function topCandidate(){
+  const c=candidates();let pick=c.find(d=>!state.skipIds.has(d.id));
+  if(!pick){state.skipIds.clear();pick=c[0];}
+  return {pick,all:c};
+}
+function matchPct(d){return Math.max(72,Math.min(99,Math.round(60+(score(d)+20)*0.75)))}
+
+// ============ AI 理由 ============
+function makeReason(d){
+  const part=[];
+  if(state.soft.has('lessoil') && d.oil<=1) part.push(`<span class="kw">${d.cook}、少油</span>`);
+  else if(d.oil<=1) part.push(`<span class="kw">做法清淡</span>`);
+  if(state.soft.has('staple') && d.staple) part.push(`有<span class="kw">${d.stapleName}</span>`);
+  const st=['清淡','咸鲜','酸甜'].find(t=>state.soft.has(t)&&d.taste===t);
+  if(st) part.push(`<span class="kw">${st}</span>口味`);
+  const hitSoft=[...state.customSoft].filter(kw=>hasKey(d,kw));
+  if(hitSoft.length) part.push(`含你选的<span class="kw">${hitSoft.join('、')}</span>`);
+  const avoided=[];
+  for(const h of state.hard){
+    const ok = h==='葱' ? !d.ingredients.some(i=>i.includes('葱')||i.includes('蒜'))
+      : h==='辣' ? d.taste!=='辣'
+      : h==='虾' ? !d.ingredients.some(i=>['虾','鲈鱼','三文鱼'].some(s=>i.includes(s)))
+      : !d.ingredients.some(i=>i.includes(h));
+    if(ok) avoided.push(h==='葱'?'葱蒜':h);
+  }
+  for(const kw of state.customHard){if(!hasKey(d,kw)) avoided.push(kw);}
+  if(avoided.length) part.push(`避开<span class="kw">${avoided.slice(0,2).join('、')}</span>`);
+  const y=state.history[state.day-1];
+  if(y) part.push(`与昨天的<span class="kw">${y.main}</span>不重样`);
+  if(!part.length) part.push('综合你的偏好匹配最高');
+  return `为你选中「${d.name}」：` + part.join('，') + '。';
+}
+
+// ============ 渲染 ============
+function customChipHtml(kw,zone){
+  const label = zone==='hard' ? '不吃'+kw : kw;
+  return `<span class="chip custom ${zone}" draggable="true" data-kw="${kw}" data-zone="${zone}">${label}<span class="grip">⋮⋮</span><span class="x" data-remove="${kw}">✕</span></span>`;
+}
+function renderChips(){
+  $('hardZone').innerHTML = HARD_TAGS.map(t=>
+    `<span class="chip hard ${state.hard.has(t.id)?'on':''}" data-hard="${t.id}">${t.label}</span>`).join('')
+    + [...state.customHard].map(k=>customChipHtml(k,'hard')).join('');
+  $('softZone').innerHTML = SOFT_TAGS.map(t=>
+    `<span class="chip soft ${state.soft.has(t.id)?'on':''}" data-soft="${t.id}">${t.label}</span>`).join('')
+    + `<span class="chip locked">连续两天不重样（自动）</span>`
+    + [...state.customSoft].map(k=>customChipHtml(k,'soft')).join('');
+  $('pendingChips').innerHTML = state.pending.map(k=>customChipHtml(k,'pending')).join('');
+  $('pendingWrap').classList.toggle('show',state.pending.length>0);
+  const n=state.hard.size+state.soft.size+state.customHard.size+state.customSoft.size;
+  $('filterSummary').textContent=`已按 ${n} 个偏好筛选`;
+}
+function renderHero(){
+  const {pick:d,all}=topCandidate();
+  if(!d){
+    $('heroImg').textContent='🍽️';$('heroImg').style.background='#F0F1F3';
+    $('heroName').textContent='没有符合条件的菜';$('heroShop').textContent='';
+    $('heroTags').innerHTML='';$('heroPrice').textContent='';$('heroMatch').textContent='';
+    $('aiReason').textContent=state.search?'换个关键词试试，或调整偏好标签':'试着放宽一些偏好标签';
+    $('altList').innerHTML='';return;
+  }
+  state.current=d;
+  $('heroImg').textContent=d.emoji;$('heroImg').style.background=d.bg;
+  $('heroName').textContent=d.name;$('heroShop').textContent=`🏪 ${d.shop}`;
+  $('heroTags').innerHTML = (d.oil<=1?'<span class="mini-tag o">少油</span>':`<span class="mini-tag n">${['','','适中','偏油'][d.oil]}</span>`)
+    + (d.staple?`<span class="mini-tag s">含${d.stapleName}</span>`:'<span class="mini-tag n">无主食</span>')
+    + `<span class="mini-tag n">${d.main}</span>`;
+  $('heroPrice').innerHTML=`<small>¥</small>${d.price}`;
+  $('heroMatch').textContent=matchPct(d)+'% 匹配';
+  $('aiReason').innerHTML=makeReason(d);
+  const alts=all.filter(x=>x.id!==d.id&&!state.skipIds.has(x.id)).slice(0,3);
+  $('altList').innerHTML=alts.map(x=>`
+    <div class="alt-item"><div class="alt-img" style="background:${x.bg}">${x.emoji}</div>
+      <div class="alt-info"><div class="n">${x.name}</div>
+      <div class="d">${x.shop} · ${x.cook} · ${x.oil<=1?'少油':'口味较重'}</div></div>
+      <div class="alt-price">¥${x.price}</div></div>`).join('') || '<div style="font-size:11px;color:#9AA0AA">暂无备选</div>';
+}
+function renderDay(){
+  const b=$('nextDayBtn');
+  b.disabled=!state.history[state.day];
+  b.textContent=state.history[state.day]?'进入次日 →':'先选一个';
+}
+function renderAll(){renderChips();renderHero();renderDay()}
+function goPage(name){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.page===name));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  $('page-'+name).classList.add('on');
+  $('searchbar').style.display=name==='rec'?'flex':'none';  // 搜索框仅在今日推荐页显示
+  $('scroll').scrollTop=0;
+}
+
+// ============ 标签点击 / 拖拽归类 ============
+$('hardZone').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-remove]');
+  if(rm){state.customHard.delete(rm.dataset.remove);state.skipIds.clear();renderAll();return;}
+  const c=e.target.closest('[data-hard]');if(!c)return;
+  state.hard.has(c.dataset.hard)?state.hard.delete(c.dataset.hard):state.hard.add(c.dataset.hard);
+  state.skipIds.clear();renderAll();
+});
+$('softZone').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-remove]');
+  if(rm){state.customSoft.delete(rm.dataset.remove);state.skipIds.clear();renderAll();return;}
+  const c=e.target.closest('[data-soft]');if(!c)return;
+  state.soft.has(c.dataset.soft)?state.soft.delete(c.dataset.soft):state.soft.add(c.dataset.soft);
+  state.skipIds.clear();renderAll();
+});
+$('pendingChips').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-remove]');
+  if(!rm)return;
+  state.pending=state.pending.filter(k=>k!==rm.dataset.remove);renderAll();
+});
+
+$('scroll').addEventListener('dragstart',e=>{
+  const c=e.target.closest('.chip.custom');if(!c)return;
+  e.dataTransfer.setData('text/plain',JSON.stringify({kw:c.dataset.kw,from:c.dataset.zone}));
+  e.dataTransfer.effectAllowed='move';
+});
+['hardZone','softZone'].forEach(id=>{
+  const z=$(id);
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});
+  z.addEventListener('dragleave',()=>z.classList.remove('over'));
+  z.addEventListener('drop',e=>{
+    e.preventDefault();z.classList.remove('over');
+    let data;try{data=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return;}
+    const {kw,from}=data;const to=z.dataset.zone;
+    state.pending=state.pending.filter(k=>k!==kw);
+    state.customHard.delete(kw);state.customSoft.delete(kw);
+    if(to==='hard')state.customHard.add(kw);else state.customSoft.add(kw);
+    state.skipIds.clear();renderAll();
+    toast(from==='pending'?`「${kw}」已加入${to==='hard'?'不吃':'偏好'}`:`「${kw}」已移到${to==='hard'?'不吃':'偏好'}`);
+  });
+});
+
+$('addCustom').addEventListener('click',()=>{
+  const v=$('customInput').value.trim();if(!v)return;
+  if(!state.pending.includes(v)&&!state.customHard.has(v)&&!state.customSoft.has(v)&&!HARD_TAGS.some(t=>t.id===v)){
+    state.pending.push(v);
+  }
+  $('customInput').value='';renderAll();toast('拖动新标签到「不吃」或「偏好」');
+});
+$('customInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addCustom').click()});
+
+// ============ 搜索框 ============
+$('searchInput').addEventListener('input',e=>{
+  state.search=e.target.value.trim();
+  $('searchClear').classList.toggle('show',!!state.search);
+  state.skipIds.clear();renderHero();
+});
+$('searchClear').addEventListener('click',()=>{
+  $('searchInput').value='';state.search='';
+  $('searchClear').classList.remove('show');state.skipIds.clear();renderHero();
+});
+
+// ============ 页面切换与推荐交互 ============
+$('goTags').addEventListener('click',()=>goPage('tag'));
+$('doneBtn').addEventListener('click',()=>{state.skipIds.clear();renderAll();goPage('rec');toast('已按新标签更新推荐')});
+$('swapBtn').addEventListener('click',()=>{
+  const before=state.current;if(before)state.skipIds.add(before.id);
+  renderHero();if(!state.current||state.current.id===before?.id)toast('没有更多备选了');
+});
+$('pickBtn').addEventListener('click',()=>{
+  const d=state.current;if(!d)return;
+  state.history[state.day]={main:d.main};
+  state.w.taste[d.taste]=(state.w.taste[d.taste]||0)+3;
+  state.w.main[d.main]=(state.w.main[d.main]||0)+4;
+  state.skipIds.clear();renderAll();toast('已记下「'+d.main+'」，明天避开');
+});
+$('fbOil').addEventListener('click',()=>{
+  const d=state.current;if(!d)return;
+  state.w.oil-=5;state.w.dish[d.id]=(state.w.dish[d.id]||0)-25;state.soft.add('lessoil');
+  state.skipIds.clear();renderAll();toast('已加大少油权重');
+});
+$('fbDislike').addEventListener('click',()=>{
+  const d=state.current;if(!d)return;
+  state.w.dish[d.id]=(state.w.dish[d.id]||0)-60;state.w.main[d.main]=(state.w.main[d.main]||0)-15;
+  state.skipIds.clear();renderAll();toast('已降低「'+d.main+'」推荐');
+});
+$('nextDayBtn').addEventListener('click',()=>{
+  if(!state.history[state.day])return;
+  state.day++;state.skipIds.clear();renderAll();
+  toast('已避开昨天的「'+state.history[state.day-1].main+'」');
+});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>goPage(t.dataset.page)));
+
+renderAll();
+</script>
+</body>
+</html>
